@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مشوارك | Mishwarak</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- الشريط العلوي الرسمي -->
+  <header class="top-header">
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-logo-box" aria-hidden="true">
+          <img
+            src="logo.jpg"
+            alt="مشوارك"
+            class="brand-logo-img"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
+          />
+          <span class="brand-fallback-mark">م</span>
+        </div>
+        <div class="brand-text">
+          <h1 data-i18n="brandName">مشوارك</h1>
+          <span data-i18n="brandSub">المشوار عليك والسيارة علينا</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button id="langToggleBtn" class="control-btn" type="button" title="Switch Language">
+          🌐 <span id="langText">EN</span>
+        </button>
+
+        <button id="networkToggleBtn" class="control-btn status-online" type="button">
+          <span class="dot"></span>
+          <span id="networkStatusText" data-i18n="online">متصل بالشبكة</span>
+        </button>
+
+        <button id="themeToggleBtn" class="control-btn theme-btn" type="button">
+          <span id="themeIcon">🌙</span>
+          <span id="themeText" data-i18n="dark">ليلي</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- شريط تبديل الأدوار السريع -->
+  <section class="role-bar">
+    <div class="container role-bar-inner">
+      <span class="role-label" data-i18n="roleLabel">وضع العرض (الدور الحالي):</span>
+      <div class="role-buttons" role="tablist">
+        <button class="role-btn active" data-role="renter" type="button" data-i18n="roleRenter">👤 المستأجر</button>
+        <button class="role-btn" data-role="office" type="button" data-i18n="roleOffice">🏢 مكتب التأجير</button>
+        <button class="role-btn" data-role="reviewer" type="button" data-i18n="roleReviewer">⚖️ المراجع البشري</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="container main-content">
+
+    <!-- تنبيه انقطاع الإنترنت -->
+    <div id="offlineBanner" class="offline-banner hidden" data-i18n="offlineBanner">
+      <strong>وضع العمل دون اتصال (Offline-First):</strong> يتم حفظ الصور والمحاضر محلياً في قاعدة البيانات المدمجة (IndexedDB) مع بصمتها الرقمية، وستُزامَن تلقائياً فور عودة الاتصال.
+    </div>
+
+    <!-- شريط الخطوات الأربع -->
+    <nav class="stepper reveal" aria-label="Steps">
+      <button class="step-item active" data-step="1" type="button">
+        <span class="step-num">1</span>
+        <span class="step-title" data-i18n="step1Nav">إثبات الاتفاق</span>
+      </button>
+      <button class="step-item" data-step="2" type="button">
+        <span class="step-num">2</span>
+        <span class="step-title" data-i18n="step2Nav">محضر التسليم</span>
+      </button>
+      <button class="step-item" data-step="3" type="button">
+        <span class="step-num">3</span>
+        <span class="step-title" data-i18n="step3Nav">الإرجاع وكشف التلاعب</span>
+      </button>
+      <button class="step-item" data-step="4" type="button">
+        <span class="step-num">4</span>
+        <span class="step-title" data-i18n="step4Nav">تسوية الوديعة</span>
+      </button>
+    </nav>
+
+    <!-- ================= الخطوة 1: إثبات الاتفاق ================= -->
+    <section id="step-1" class="step-panel active">
+      <div class="card reveal">
+        <div class="card-header flex-between">
+          <div>
+            <div class="badge-row">
+              <span class="badge badge-forest" data-i18n="step1Badge">الخطوة 1 من 4 • إثبات الاتفاق</span>
+              <span class="ref-badge">
+                <span data-i18n="refLabel">الرقم المرجعي:</span>
+                <strong id="contractRefDisplay">—</strong>
+              </span>
+            </div>
+            <h2 data-i18n="step1Title">العقد الرقمي والتحقق من الأهلية</h2>
+            <p class="subtitle" data-i18n="step1Sub">أدخل بيانات طلب التأجير الجديد يدوياً لاعتماد العقد وتوليد الرقم المرجعي.</p>
+          </div>
+          <div class="header-actions-inline">
+            <button id="toggleNewOrderBtn" class="btn btn-primary btn-sm" type="button" data-i18n="newOrderBtn">+ طلب تأجير جديد</button>
+            <button id="openContractModalBtn" class="btn btn-outline btn-sm" type="button" data-i18n="viewContractBtn">📄 مسودة العقد</button>
+          </div>
+        </div>
+
+        <!-- نموذج إنشاء طلب تأجير جديد -->
+        <div id="newOrderPanel" class="new-order-panel">
+          <div class="flex-between" style="margin-bottom: 12px;">
+            <h3 data-i18n="newOrderTitle">إدخال بيانات طلب تأجير جديد (واجهة مكتب التأجير)</h3>
+            <button id="closeNewOrderBtn" class="btn btn-outline btn-sm" type="button">✕</button>
+          </div>
+
+          <div class="form-grid" style="margin-bottom: 14px;">
+            <div class="form-group">
+              <label data-i18n="lblOfficeName">اسم مكتب التأجير</label>
+              <input id="inOfficeName" type="text" class="form-input" placeholder="أدخل اسم مكتب التأجير" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblOfficeAddress">عنوان المكتب</label>
+              <input id="inOfficeAddress" type="text" class="form-input" placeholder="أدخل عنوان المكتب" />
+            </div>
+
+            <div class="form-group">
+              <label data-i18n="lblRenterName">اسم المستأجر الثلاثي</label>
+              <input id="inRenterName" type="text" class="form-input" placeholder="أدخل اسم المستأجر الثلاثي" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblRenterNationalId">الرقم الوطني للمستأجر</label>
+              <input id="inRenterNationalId" type="text" class="form-input" placeholder="أدخل الرقم الوطني" />
+            </div>
+
+            <div class="form-group">
+              <label data-i18n="lblRenterPhone">رقم هاتف المستأجر</label>
+              <input id="inRenterPhone" type="tel" class="form-input" placeholder="أدخل رقم الهاتف" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblNewOrderLicense">صورة شهادة السواقة للمستأجر</label>
+              <label class="btn btn-outline btn-sm upload-label" style="width: 100%; padding: 10px 14px;">
+                <span data-i18n="uploadLicenseBtn">📷 رفع صورة شهادة السواقة</span>
+                <input id="newOrderLicenseInput" type="file" accept="image/*" hidden />
+              </label>
+              <small id="newOrderLicenseFileName" style="display:block; margin-top:4px; color:var(--text-muted);"></small>
+            </div>
+
+            <div class="form-group">
+              <label data-i18n="lblCarModel">موديل المركبة وسنة التصنيع</label>
+              <input id="inCarModel" type="text" class="form-input" placeholder="مثال: هيونداي إلنترا 2022" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblCarPlate">رقم لوحة المركبة</label>
+              <input id="inCarPlate" type="text" class="form-input" placeholder="أدخل رقم اللوحة" />
+            </div>
+
+            <div class="form-group">
+              <label data-i18n="lblCurrency">العملة المعتمدة</label>
+              <select id="inCurrency" class="form-input">
+                <option value="SYP">ليرة سورية (SYP / ل.س)</option>
+                <option value="USD">دولار أمريكي (USD / $)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblDays">مدة الاستئجار (أيام)</label>
+              <input id="inDays" type="number" class="form-input" value="1" min="1" max="60" />
+            </div>
+
+            <div class="form-group">
+              <label data-i18n="lblDailyRent">الأجرة اليومية</label>
+              <input id="inDailyRent" type="number" class="form-input" placeholder="0" min="1" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblDeposit">قيمة الوديعة (الضمان)</label>
+              <input id="inDeposit" type="number" class="form-input" placeholder="0" min="0" />
+            </div>
+          </div>
+
+          <!-- قسم إدخال الشاهدين في الطلب الجديد -->
+          <div class="witness-form-section">
+            <h4 data-i18n="witnessFormTitle">👥 بيانات الشهود على كتابة العقد (شاهدين)</h4>
+            <div class="form-grid" style="margin-bottom: 12px;">
+              <div class="form-group">
+                <label data-i18n="lblW1Name">الاسم الثلاثي للشاهد الأول</label>
+                <input id="inWitness1Name" type="text" class="form-input" placeholder="الاسم الثلاثي الكامل" />
+              </div>
+              <div class="form-group">
+                <label data-i18n="lblW1Id">الرقم الوطني للشاهد الأول</label>
+                <input id="inWitness1Id" type="text" class="form-input" placeholder="الرقم الوطني للشاهد الأول" />
+              </div>
+              <div class="form-group">
+                <label data-i18n="lblW2Name">الاسم الثلاثي للشاهد الثاني</label>
+                <input id="inWitness2Name" type="text" class="form-input" placeholder="الاسم الثلاثي الكامل" />
+              </div>
+              <div class="form-group">
+                <label data-i18n="lblW2Id">الرقم الوطني للشاهد الثاني</label>
+                <input id="inWitness2Id" type="text" class="form-input" placeholder="الرقم الوطني للشاهد الثاني" />
+              </div>
+            </div>
+          </div>
+
+          <button id="createOrderSubmitBtn" class="btn btn-gold" type="button" data-i18n="createOrderBtn">✓ اعتماد الطلب وتوليد رقم مرجعي جديد</button>
+        </div>
+
+        <!-- تفاصيل الطلب المعتمد (تظهر بعد إدخال الطلب يدوياً) -->
+        <div id="approvedOrderDetails" class="hidden">
+          <!-- شريط التحقق المحاكى -->
+          <div class="verify-strip reveal">
+            <div class="verify-item">
+              <span class="verify-icon">🏛️</span>
+              <div>
+                <strong data-i18n="govTitle">السجل المدني والمرور (محاكاة)</strong>
+                <small data-i18n="govSub">هوية المستأجر وشهادة القيادة صالحة</small>
+              </div>
+              <span class="pill pill-ok" data-i18n="verified">موثّق ✓</span>
+            </div>
+            <div class="verify-item">
+              <span class="verify-icon">🛡️</span>
+              <div>
+                <strong data-i18n="insTitle">شركة التأمين الوطنية (محاكاة)</strong>
+                <small data-i18n="insSub">تغطية شاملة للمركبة سارية المفعول</small>
+              </div>
+              <span class="pill pill-ok" data-i18n="active">ساري ✓</span>
+            </div>
+          </div>
+
+          <!-- شريط اختيار العملة السريع -->
+          <div class="currency-strip reveal">
+            <span data-i18n="currencySwitchLabel">عملة العقد والتسوية:</span>
+            <div class="currency-pills">
+              <button id="currSypBtn" class="curr-btn active" type="button">ليرة سورية (ل.س)</button>
+              <button id="currUsdBtn" class="curr-btn" type="button">US Dollar ($)</button>
+            </div>
+          </div>
+
+          <!-- بطاقة قيمة الاستئجار البارزة -->
+          <div class="price-banner reveal">
+            <div>
+              <span class="info-label" data-i18n="infoPrice">قيمة استئجار السيارة (الإجمالي)</span>
+              <strong id="contractRentDisplay" class="price-big">—</strong>
+            </div>
+            <div class="price-meta">
+              <small id="contractDailyDisplay">—</small>
+              <small id="contractTermsDisplay">—</small>
+            </div>
+          </div>
+
+          <div class="info-grid reveal">
+            <div class="info-box">
+              <span class="info-label" data-i18n="infoRenter">المستأجر</span>
+              <strong id="renterNameField">—</strong>
+              <small id="renterIdField" style="display:block;">—</small>
+              <small id="renterPhoneField" style="display:block;">—</small>
+            </div>
+            <div class="info-box">
+              <span class="info-label" data-i18n="infoOffice">مكتب التأجير</span>
+              <strong id="officeNameDisplay">—</strong>
+              <small id="officeAddressDisplay">—</small>
+            </div>
+            <div class="info-box">
+              <span class="info-label" data-i18n="infoCar">موديل المركبة وسنة التصنيع</span>
+              <strong id="carModelDisplay">—</strong>
+              <small id="daysDisplay">—</small>
+            </div>
+            <div class="info-box">
+              <span class="info-label" data-i18n="infoPlate">رقم لوحة المركبة</span>
+              <strong id="carPlateDisplay">—</strong>
+              <small data-i18n="plateVerifiedSub">مطابقة لبيانات العقد</small>
+            </div>
+          </div>
+
+          <!-- بطاقة شهادة القيادة للمستأجر -->
+          <div class="witness-display-box reveal">
+            <span class="info-label" data-i18n="licenseBoxTitle">🪪 صورة شهادة القيادة للمستأجر (إلزامية للتحقق)</span>
+            <div class="form-grid" style="margin-bottom: 0; align-items: center;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="btn btn-outline btn-sm upload-label" style="width: fit-content;">
+                  <span data-i18n="uploadLicenseBtn">📷 رفع صورة شهادة السواقة</span>
+                  <input id="driverLicenseInput" type="file" accept="image/*" hidden />
+                </label>
+                <code class="photo-hash" id="licenseHashDisplay" style="margin-top: 8px;">SHA-256: —</code>
+              </div>
+              <div id="licensePreviewBox" class="photo-preview" style="border-radius: 10px; border: 1px solid var(--border-color);">
+                <span class="photo-placeholder" id="licensePlaceholderText" data-i18n="noLicensePhoto">لم تُرفع صورة شهادة القيادة بعد</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- بطاقة الشهود على كتابة العقد -->
+          <div class="witness-display-box reveal">
+            <span class="info-label" data-i18n="witnessBoxTitle">👥 الشهود على كتابة العقد</span>
+            <div class="witness-grid">
+              <div class="witness-item">
+                <strong id="w1NameDisplay">—</strong>
+                <small id="w1IdDisplay">—</small>
+              </div>
+              <div class="witness-item">
+                <strong id="w2NameDisplay">—</strong>
+                <small id="w2IdDisplay">—</small>
+              </div>
+            </div>
+          </div>
+
+          <div id="privacyNoticeStep1" class="privacy-notice hidden" data-i18n="privacyNotice">
+            🔒 <strong>وضع الخصوصية للمراجع البشري:</strong> تم إخفاء بيانات المستأجر والشهود الشخصية تلقائياً؛ يمكنك فحص الأدلة والبصمة الرقمية دون كشف البيانات الشخصية.
+          </div>
+
+          <div class="consent-box reveal">
+            <h3 data-i18n="consentTitle">سجل الموافقات والنسخة المعتمدة</h3>
+            <div class="consent-actions">
+              <div class="consent-card">
+                <div>
+                  <strong data-i18n="renterConsent">1. موافقة المستأجر</strong>
+                  <small id="renterSignTime" data-i18n="notSigned">لم يتم التوثيق بعد</small>
+                </div>
+                <button id="signRenterBtn" class="btn btn-primary" type="button" data-i18n="signRenterBtn">توقيع المستأجر</button>
+              </div>
+
+              <div class="consent-card">
+                <div>
+                  <strong data-i18n="officeConsent">2. موافقة مكتب التأجير</strong>
+                  <small id="officeSignTime" data-i18n="notSigned">لم يتم التوثيق بعد</small>
+                </div>
+                <button id="signOfficeBtn" class="btn btn-primary" type="button" data-i18n="signOfficeBtn">توقيع المكتب</button>
+              </div>
+            </div>
+
+            <div id="contractHashBox" class="hash-box hidden">
+              <div class="hash-header">
+                <span id="contractIntegrityBadge" class="pill pill-ok">بصمة العقد سليمة ومطابقة ✓</span>
+                <div class="hash-controls">
+                  <button id="tamperContractBtn" class="btn btn-danger-outline btn-sm" type="button" data-i18n="tamperContractBtn">⚠️ اختبار تلاعب ببند في العقد</button>
+                  <button id="restoreContractBtn" class="btn btn-outline btn-sm hidden" type="button" data-i18n="restoreContractBtn">↺ استعادة النسخة الأصلية</button>
+                </div>
+              </div>
+              <div class="hash-code-row">
+                <span data-i18n="origHashLbl">البصمة الأصلية المعتمدة (SHA-256):</span>
+                <code id="originalHashCode">—</code>
+              </div>
+              <div class="hash-code-row">
+                <span data-i18n="currHashLbl">البصمة الحالية للتحقق الفوري:</span>
+                <code id="currentHashCode">—</code>
+              </div>
+              <div id="tamperAlertMsg" class="tamper-alert hidden" data-i18n="contractTamperMsg">
+                🚨 <strong>تم كشف تعديل غير مصرّح به!</strong> تم تغيير قيمة الأجرة في العقد بعد التوقيع، مما أدى إلى اختلاف البصمة الرقمية فوراً.
+              </div>
+            </div>
+          </div>
+
+          <div class="step-footer">
+            <button id="goToStep2Btn" class="btn btn-gold" type="button" data-i18n="nextStep2">الانتقال إلى الخطوة 2: محضر التسليم ←</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= الخطوة 2: محضر التسليم ================= -->
+    <section id="step-2" class="step-panel">
+      <div class="card reveal">
+        <div class="card-header flex-between">
+          <div>
+            <span class="badge badge-gold" data-i18n="step2Badge">المسار الرئيسي • الخطوة 2 من 4</span>
+            <h2 data-i18n="step2Title">محضر التسليم وتوثيق حالة المركبة</h2>
+            <p class="subtitle" data-i18n="step2Sub">ارفع صور السيارة الحقيقية، سجّل العداد وكمية الوقود باللتر والخدش المسبق، واختبر الحفظ دون اتصال (IndexedDB).</p>
+          </div>
+          <button id="fillSamplePhotosBtn" class="btn btn-outline btn-sm" type="button" data-i18n="fillSamplesBtn">⚡ تعبئة صور تجريبية سريعة</button>
+        </div>
+
+        <div id="handoverSyncBar" class="sync-status-bar hidden">
+          <span>💾</span>
+          <div class="sync-text">
+            <strong id="handoverSyncTitle">—</strong>
+            <small id="handoverSyncMeta">—</small>
+          </div>
+          <span id="handoverSyncPill" class="pill pill-ok">✓</span>
+        </div>
+
+        <div class="form-grid reveal">
+          <div class="form-group">
+            <label for="deliveryOdometer" data-i18n="lblDelOdo">قراءة العدّاد عند التسليم (كم)</label>
+            <input id="deliveryOdometer" type="number" class="form-input" placeholder="0" min="0" />
+          </div>
+
+          <div class="form-group">
+            <label for="deliveryFuelLiters" data-i18n="lblDelFuel">كمية الوقود عند التسليم (باللتر)</label>
+            <input id="deliveryFuelLiters" type="number" class="form-input" placeholder="0" min="0" max="120" step="0.1" />
+          </div>
+
+          <div class="form-group form-group-full">
+            <label for="deliveryScratchNote" data-i18n="lblDelScratch">توثيق الخدوش أو الملاحظات الموجودة مسبقاً</label>
+            <input id="deliveryScratchNote" type="text" class="form-input" placeholder="اكتب وصف أي خدش أو ملاحظة موجودة قبل الاستلام" />
+          </div>
+        </div>
+
+        <div class="section-title-row reveal">
+          <h3 data-i18n="photosTitle">صور توثيق حالة المركبة (مع بصمة SHA-256 لكل صورة)</h3>
+          <small data-i18n="photosSub">اضغط على أي بطاقة لرفع صورة حقيقية من جهازك أو هاتفك</small>
+        </div>
+
+        <div class="photo-grid reveal">
+          <div class="photo-card">
+            <div class="photo-preview" id="preview-front"><span class="photo-placeholder" data-i18n="phFront">🚗 الواجهة الأمامية</span></div>
+            <div class="photo-meta">
+              <strong data-i18n="lblFront">الواجهة الأمامية</strong>
+              <code class="photo-hash" id="hash-front">—</code>
+              <label class="btn btn-outline btn-sm upload-label">
+                <span data-i18n="choosePhoto">📷 اختيار صورة</span>
+                <input type="file" accept="image/*" class="photo-input" data-slot="front" hidden />
+              </label>
+            </div>
+          </div>
+
+          <div class="photo-card">
+            <div class="photo-preview" id="preview-rear"><span class="photo-placeholder" data-i18n="phRear">🚙 الواجهة الخلفية</span></div>
+            <div class="photo-meta">
+              <strong data-i18n="lblRear">الواجهة الخلفية</strong>
+              <code class="photo-hash" id="hash-rear">—</code>
+              <label class="btn btn-outline btn-sm upload-label">
+                <span data-i18n="choosePhoto">📷 اختيار صورة</span>
+                <input type="file" accept="image/*" class="photo-input" data-slot="rear" hidden />
+              </label>
+            </div>
+          </div>
+
+          <div class="photo-card">
+            <div class="photo-preview" id="preview-side"><span class="photo-placeholder" data-i18n="phSide">🚘 الجانب الأيمن</span></div>
+            <div class="photo-meta">
+              <strong data-i18n="lblSide">الجانب الأيمن</strong>
+              <code class="photo-hash" id="hash-side">—</code>
+              <label class="btn btn-outline btn-sm upload-label">
+                <span data-i18n="choosePhoto">📷 اختيار صورة</span>
+                <input type="file" accept="image/*" class="photo-input" data-slot="side" hidden />
+              </label>
+            </div>
+          </div>
+
+          <div class="photo-card photo-card-highlight">
+            <div class="photo-preview" id="preview-scratch"><span class="photo-placeholder" data-i18n="phScratch">🔍 صورة مقربة للخدش المسبق</span></div>
+            <div class="photo-meta">
+              <strong data-i18n="lblScratch">الخدش المسبق (دليل رئيسي)</strong>
+              <code class="photo-hash" id="hash-scratch">—</code>
+              <label class="btn btn-outline btn-sm upload-label">
+                <span data-i18n="choosePhoto">📷 اختيار صورة</span>
+                <input type="file" accept="image/*" class="photo-input" data-slot="scratch" hidden />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-footer flex-between">
+          <button id="saveHandoverBtn" class="btn btn-primary" type="button" data-i18n="saveHandoverBtn">💾 حفظ وتوثيق محضر التسليم في قاعدة البيانات</button>
+          <button id="goToStep3Btn" class="btn btn-gold" type="button" data-i18n="nextStep3">الانتقال إلى الخطوة 3: الإرجاع وكشف التلاعب ←</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= الخطوة 3: الإرجاع وكشف التلاعب ================= -->
+    <section id="step-3" class="step-panel">
+      <div class="card reveal">
+        <div class="card-header flex-between">
+          <div>
+            <span class="badge badge-gold" data-i18n="step3Badge">المسار الرئيسي • الخطوة 3 من 4</span>
+            <h2 data-i18n="step3Title">محضر الإرجاع ومقارنة الأدلة وكشف التلاعب</h2>
+            <p class="subtitle" data-i18n="step3Sub">مقارنة حالة المركبة عند التسليم والإرجاع، وكشف أي تعديل على ملفات الصور.</p>
+          </div>
+          <button id="fillReturnSampleBtn" class="btn btn-outline btn-sm" type="button" data-i18n="fillReturnSampleBtn">⚡ تعبئة صورة إرجاع تجريبية</button>
+        </div>
+
+        <div id="returnSyncBar" class="sync-status-bar hidden">
+          <span>📋</span>
+          <div class="sync-text">
+            <strong id="returnSyncTitle">—</strong>
+            <small id="returnSyncMeta">—</small>
+          </div>
+          <span id="returnSyncPill" class="pill pill-ok">✓</span>
+        </div>
+
+        <div class="form-grid reveal">
+          <div class="form-group">
+            <label for="returnOdometer" data-i18n="lblRetOdo">قراءة العدّاد عند الإرجاع (كم)</label>
+            <input id="returnOdometer" type="number" class="form-input" placeholder="0" min="0" />
+          </div>
+
+          <div class="form-group">
+            <label for="returnFuelLiters" data-i18n="lblRetFuel">كمية الوقود عند الإرجاع (باللتر)</label>
+            <input id="returnFuelLiters" type="number" class="form-input" placeholder="0" min="0" max="120" step="0.1" />
+          </div>
+
+          <div class="form-group">
+            <label for="returnDelayHours" data-i18n="lblRetDelay">ساعات التأخير عن موعد الإرجاع</label>
+            <input id="returnDelayHours" type="number" class="form-input" value="0" min="0" max="72" step="0.5" />
+          </div>
+
+          <div class="form-group">
+            <label for="officeClaimAmount" id="officeClaimLabel">قيمة مطالبة المكتب عن الخدش</label>
+            <input id="officeClaimAmount" type="number" class="form-input" value="0" min="0" />
+          </div>
+        </div>
+
+        <div class="diff-summary reveal">
+          <div class="diff-item">
+            <span data-i18n="diffDist">المسافة المقطوعة</span>
+            <strong id="diffDistanceVal">0 كم</strong>
+          </div>
+          <div class="diff-item">
+            <span data-i18n="diffFuel">نقص الوقود الموثّق</span>
+            <strong id="diffFuelVal">0 لتر</strong>
+          </div>
+          <div class="diff-item">
+            <span data-i18n="diffDelay">التأخير عن الموعد</span>
+            <strong id="diffDelayVal">0 ساعات</strong>
+          </div>
+          <div class="diff-item diff-item-warn">
+            <span data-i18n="diffClaim">المبلغ المتنازع عليه (الخدش)</span>
+            <strong id="diffClaimVal">—</strong>
+          </div>
+        </div>
+
+        <div class="section-title-row flex-between reveal">
+          <div>
+            <h3 data-i18n="compareTitle">مقارنة دليل الخدش (قبل الرحلة مقابل بعد الرحلة)</h3>
+            <small data-i18n="compareSub">دليل التسليم مقفل تلقائياً من الخطوة 2 لمنع أي تعديل بعد الرحلة</small>
+          </div>
+          <div class="hash-controls">
+            <button id="tamperPhotoBtn" class="btn btn-danger-outline btn-sm" type="button" data-i18n="tamperPhotoBtn">⚠️ اختبار تلاعب بصورة التسليم</button>
+            <button id="restorePhotoBtn" class="btn btn-outline btn-sm hidden" type="button" data-i18n="restorePhotoBtn">↺ استعادة الصورة الأصلية</button>
+          </div>
+        </div>
+
+        <div id="photoTamperAlert" class="tamper-alert hidden" style="margin-bottom: 14px;" data-i18n="photoTamperMsg">
+          🚨 <strong>تم كشف تلاعب بملف الصورة!</strong> تغيّرت البصمة الرقمية (SHA-256) لصورة التسليم عن البصمة المسجّلة أصلاً في محضر التسليم.
+        </div>
+
+        <div class="compare-grid reveal">
+          <div id="compareDeliveryCard" class="photo-card">
+            <div class="compare-badge-bar">
+              <span data-i18n="delEvidence">1. دليل التسليم (مقفل من الخطوة 2)</span>
+              <span id="deliveryPhotoStatusPill" class="pill pill-warn">بانتظار الصورة</span>
+            </div>
+            <div class="photo-preview" id="compare-preview-delivery">
+              <span class="photo-placeholder" data-i18n="noDelPhoto">لم تُرفع صورة الخدش في الخطوة 2 بعد</span>
+            </div>
+            <div class="photo-meta">
+              <small id="compare-delivery-note">—</small>
+              <code class="photo-hash" id="compare-delivery-hash">SHA-256: —</code>
+            </div>
+          </div>
+
+          <div class="photo-card">
+            <div class="compare-badge-bar">
+              <span data-i18n="retEvidence">2. دليل الإرجاع (بعد الرحلة)</span>
+              <span id="returnPhotoStatusPill" class="pill pill-warn">بانتظار الصورة</span>
+            </div>
+            <div class="photo-preview" id="compare-preview-return">
+              <span class="photo-placeholder" data-i18n="noRetPhoto">📷 ارفع صورة الخدش عند الإرجاع</span>
+            </div>
+            <div class="photo-meta">
+              <code class="photo-hash" id="compare-return-hash">SHA-256: —</code>
+              <label class="btn btn-outline btn-sm upload-label">
+                <span data-i18n="uploadRetPhoto">📷 رفع صورة الإرجاع</span>
+                <input id="returnScratchInput" type="file" accept="image/*" hidden />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="dispute-box reveal">
+          <h3 data-i18n="disputeTitle">سجل الاعتراض والرد (يُحال للمراجعة البشرية)</h3>
+          <div class="form-grid" style="margin-bottom: 0;">
+            <div class="form-group">
+              <label for="renterObjectionText" data-i18n="lblRenterObj">اعتراض المستأجر</label>
+              <textarea id="renterObjectionText" class="form-input form-textarea" rows="3" placeholder="اكتب اعتراض المستأجر إن وُجد"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="officeReplyText" data-i18n="lblOfficeReply">رد مكتب التأجير</label>
+              <textarea id="officeReplyText" class="form-input form-textarea" rows="3" placeholder="اكتب رد مكتب التأجير إن وُجد"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-footer flex-between">
+          <button id="saveReturnBtn" class="btn btn-primary" type="button" data-i18n="saveReturnBtn">💾 حفظ محضر الإرجاع وإحالة النزاع للتسوية</button>
+          <button id="goToStep4Btn" class="btn btn-gold" type="button" data-i18n="nextStep4">الانتقال إلى الخطوة 4: تسوية الوديعة ←</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= الخطوة 4: تسوية الوديعة والمراجعة البشرية ================= -->
+    <section id="step-4" class="step-panel">
+      <div class="card reveal">
+        <div class="card-header">
+          <span class="badge badge-forest" data-i18n="step4Badge">الخطوة 4 من 4 • التسوية النهائية</span>
+          <h2 data-i18n="step4Title">تسوية النزاع على الوديعة والمراجعة البشرية</h2>
+          <p class="subtitle" data-i18n="step4Sub">حساب الرسوم المؤكدة آلياً، إعادة الجزء غير المتنازع عليه فوراً، وتجميد مبلغ الخدش فقط لحين قرار المراجع البشري.</p>
+        </div>
+
+        <div id="privacyNoticeStep4" class="privacy-notice hidden" data-i18n="privacyNotice">
+          🔒 <strong>وضع الخصوصية للمراجع البشري:</strong> تم إخفاء بيانات المستأجر والشهود الشخصية؛ يظهر للمراجع الرقم المرجعي والأدلة والأرقام فقط لضمان الحياد الكامل.
+        </div>
+
+        <div class="settlement-grid reveal">
+          <div class="settle-card">
+            <span data-i18n="settleDeposit">إجمالي الوديعة المودعة</span>
+            <strong id="settleDepositVal">—</strong>
+          </div>
+          <div class="settle-card">
+            <span data-i18n="settleConfirmed">الرسوم المؤكدة (تأخير + وقود)</span>
+            <strong id="settleConfirmedVal">—</strong>
+            <small id="settleConfirmedDetail">—</small>
+          </div>
+          <div class="settle-card settle-card-frozen">
+            <span data-i18n="settleFrozen">المبلغ المجمّد مؤقتاً (نزاع الخدش فقط)</span>
+            <strong id="settleFrozenVal">—</strong>
+          </div>
+          <div class="settle-card settle-card-refund">
+            <span data-i18n="settleRefund">المُعاد فوراً للمستأجر (غير متنازع عليه)</span>
+            <strong id="settleRefundVal">—</strong>
+          </div>
+        </div>
+
+        <div class="review-panel reveal">
+          <div class="flex-between" style="margin-bottom: 12px;">
+            <h3 data-i18n="reviewPanelTitle">⚖️ لوحة قرار المراجعة البشرية</h3>
+            <span id="reviewStatusPill" class="pill pill-warn" data-i18n="reviewPending">بانتظار قرار المراجع البشري</span>
+          </div>
+
+          <div class="info-grid" style="margin-bottom: 14px;">
+            <div class="info-box">
+              <span class="info-label" data-i18n="lblRenterObj">اعتراض المستأجر</span>
+              <small id="reviewObjDisplay">—</small>
+            </div>
+            <div class="info-box">
+              <span class="info-label" data-i18n="lblOfficeReply">رد مكتب التأجير</span>
+              <small id="reviewReplyDisplay">—</small>
+            </div>
+          </div>
+
+          <div class="review-actions">
+            <button id="decideRenterBtn" class="btn btn-primary" type="button" data-i18n="decideRenterBtn">✓ اعتماد دليل التسليم (إعادة المبلغ المجمّد للمستأجر)</button>
+            <button id="decideOfficeBtn" class="btn btn-danger-outline" type="button" data-i18n="decideOfficeBtn">⚖️ اعتماد مطالبة المكتب (خصم المبلغ المجمّد)</button>
+          </div>
+
+          <div id="finalReceiptBox" class="hash-box hidden" style="margin-top: 16px;">
+            <div class="hash-header">
+              <strong id="finalDecisionTitle">—</strong>
+              <span class="pill pill-ok" data-i18n="caseClosed">تم إغلاق الملف وتوثيقه ✓</span>
+            </div>
+            <p id="finalDecisionSummary" style="font-size: 0.9rem; margin-bottom: 10px;">—</p>
+            <div class="hash-code-row">
+              <span data-i18n="settleHashLbl">بصمة قرار التسوية النهائية (SHA-256):</span>
+              <code id="finalSettlementHash">—</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <span data-i18n="footerText">منصة <strong>مشوارك</strong> — المشوار عليك والسيارة علينا | قطاع النقل • سورية</span>
+      <button id="resetDbBtn" class="btn-link" type="button" data-i18n="resetBtn">🗑️ مسح بيانات التجربة (Reset)</button>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <div id="contractModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="modalTitle">مسودة عقد تأجير مركبة ركوب</h3>
+        <button id="closeContractModalBtn" class="modal-close" type="button">✕</button>
+      </div>
+      <div class="modal-body" id="contractModalBody"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
