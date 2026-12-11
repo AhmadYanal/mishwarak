@@ -496,6 +496,144 @@ function bindMobileCameraGuards() {
   });
 }
 
+function focusMissingField(el, message, stepNum = null) {
+  if (stepNum && appState.currentStep !== Number(stepNum)) {
+    goToStep(Number(stepNum));
+  }
+  if (Number(stepNum) === 1 && newOrderPanel && newOrderPanel.classList.contains('hidden')) {
+    newOrderPanel.classList.remove('hidden');
+  }
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (typeof el.focus === 'function') {
+      setTimeout(() => el.focus(), 200);
+    }
+    const prevOutline = el.style.outline;
+    const prevBorder = el.style.borderColor;
+    el.style.outline = '2px solid #6b1f2a';
+    el.style.borderColor = '#6b1f2a';
+    setTimeout(() => {
+      el.style.outline = prevOutline;
+      el.style.borderColor = prevBorder;
+    }, 2500);
+  }
+  showToast(message);
+}
+
+function validateOrderForm() {
+  const isAr = appState.lang === 'ar';
+  const nationalIdEl = document.getElementById('inRenterNationalId');
+  const licenseInputEl = document.getElementById('newOrderLicenseInput');
+  const licenseLabelEl = licenseInputEl?.closest('label') || licenseInputEl;
+
+  const nationalIdVal = nationalIdEl?.value.trim() || '';
+  if (!nationalIdVal) {
+    focusMissingField(
+      nationalIdEl,
+      isAr ? '⚠️ نسيت إدخال الرقم الوطني للمستأجر! تم توجيهك إلى الحقل.' : '⚠️ Renter National ID is missing! Focused the field.',
+      1
+    );
+    return false;
+  }
+
+  if (!draftNewOrderLicense) {
+    focusMissingField(
+      licenseLabelEl,
+      isAr ? '⚠️ نسيت التقاط صورة شهادة القيادة! تم توجيهك إلى زر التصوير.' : '⚠️ Driver license photo is missing! Focused the capture button.',
+      1
+    );
+    return false;
+  }
+
+  return true;
+}
+
+function validateHandoverForm() {
+  const isAr = appState.lang === 'ar';
+  const odoEl = document.getElementById('deliveryOdometer');
+  const fuelEl = document.getElementById('deliveryFuelLiters');
+
+  if (odoEl && odoEl.value.trim() === '') {
+    focusMissingField(
+      odoEl,
+      isAr ? '⚠️ نسيت إدخال قراءة العداد عند التسليم! تم توجيهك إلى الخانة.' : '⚠️ Handover odometer is missing! Focused the field.',
+      2
+    );
+    return false;
+  }
+
+  if (fuelEl && fuelEl.value.trim() === '') {
+    focusMissingField(
+      fuelEl,
+      isAr ? '⚠️ نسيت إدخال كمية الوقود عند التسليم! تم توجيهك إلى الخانة.' : '⚠️ Handover fuel liters is missing! Focused the field.',
+      2
+    );
+    return false;
+  }
+
+  const slotLabels = {
+    front: isAr ? 'الواجهة الأمامية' : 'Front View',
+    rear: isAr ? 'الواجهة الخلفية' : 'Rear View',
+    side: isAr ? 'الجانب الأيمن' : 'Right Side',
+    scratch: isAr ? 'الخدش المسبق' : 'Pre-existing Scratch'
+  };
+
+  const photoSlots = ['front', 'rear', 'side', 'scratch'];
+  for (const slot of photoSlots) {
+    if (!appState.handover.photos[slot]) {
+      const slotInput = document.querySelector(`.photo-input[data-slot="${slot}"]`);
+      const targetEl = slotInput?.closest('.photo-card, label') || document.getElementById(`preview-${slot}`);
+      focusMissingField(
+        targetEl,
+        isAr
+          ? `⚠️ نسيت التقاط صورة (${slotLabels[slot]})! تم توجيهك إلى مكانها.`
+          : `⚠️ Missing photo (${slotLabels[slot]})! Focused its card.`,
+        2
+      );
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function validateReturnForm() {
+  const isAr = appState.lang === 'ar';
+  const retOdoEl = document.getElementById('returnOdometer');
+  const retFuelEl = document.getElementById('returnFuelLiters');
+  const retPhotoInput = document.getElementById('returnScratchInput');
+  const retPhotoTarget = retPhotoInput?.closest('.photo-card, label') || document.getElementById('compare-preview-return');
+
+  if (retOdoEl && retOdoEl.value.trim() === '') {
+    focusMissingField(
+      retOdoEl,
+      isAr ? '⚠️ نسيت إدخال قراءة العداد عند الإرجاع! تم توجيهك إلى الخانة.' : '⚠️ Return odometer is missing! Focused the field.',
+      3
+    );
+    return false;
+  }
+
+  if (retFuelEl && retFuelEl.value.trim() === '') {
+    focusMissingField(
+      retFuelEl,
+      isAr ? '⚠️ نسيت إدخال كمية الوقود عند الإرجاع! تم توجيهك إلى الخانة.' : '⚠️ Return fuel liters is missing! Focused the field.',
+      3
+    );
+    return false;
+  }
+
+  if (!appState.returnReport.scratchPhoto) {
+    focusMissingField(
+      retPhotoTarget,
+      isAr ? '⚠️ نسيت التقاط صورة الخدش عند الإرجاع! تم توجيهك إلى مكانها.' : '⚠️ Return scratch photo is missing! Focused its capture box.',
+      3
+    );
+    return false;
+  }
+
+  return true;
+}
+
 function observeReveals() {
   document.querySelectorAll('.reveal').forEach((el) => el.classList.add('visible'));
 }
@@ -1102,6 +1240,8 @@ function bindAllEvents() {
   document.getElementById('closeNewOrderBtn')?.addEventListener('click', () => newOrderPanel.classList.add('hidden'));
 
   document.getElementById('createOrderSubmitBtn')?.addEventListener('click', async () => {
+    if (!validateOrderForm()) return;
+
     const curr = document.getElementById('inCurrency').value;
     const officeNameInput = document.getElementById('inOfficeName').value.trim() || appState.officeAccount.name || '—';
     appState.contract = {
@@ -1202,6 +1342,8 @@ function bindAllEvents() {
   });
 
   document.getElementById('saveHandoverBtn')?.addEventListener('click', async () => {
+    if (!validateHandoverForm()) return;
+
     appState.handover.odometer = Number(deliveryOdometer.value) || 0;
     appState.handover.fuelLiters = Number(deliveryFuelLiters.value) || 0;
     appState.handover.scratchNote = deliveryScratchNote.value.trim();
@@ -1257,6 +1399,8 @@ function bindAllEvents() {
   });
 
   document.getElementById('saveReturnBtn')?.addEventListener('click', async () => {
+    if (!validateReturnForm()) return;
+
     appState.returnReport.odometer = Number(returnOdometer.value) || 0;
     appState.returnReport.fuelLiters = Number(returnFuelLiters.value) || 0;
     appState.returnReport.delayHours = Number(returnDelayHours.value) || 0;
