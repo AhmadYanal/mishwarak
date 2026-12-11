@@ -522,20 +522,89 @@ function focusMissingField(el, message, stepNum = null) {
 
 function validateOrderForm() {
   const isAr = appState.lang === 'ar';
-  const nationalIdEl = document.getElementById('inRenterNationalId');
-  const licenseInputEl = document.getElementById('newOrderLicenseInput');
-  const licenseLabelEl = licenseInputEl?.closest('label') || licenseInputEl;
+  const requiredTextFields = [
+    {
+      id: 'inOfficeName',
+      arMsg: '⚠️ نسيت إدخال اسم مكتب التأجير! تم توجيهك إلى الحقل.',
+      enMsg: '⚠️ Rental office name is missing! Focused the field.'
+    },
+    {
+      id: 'inOfficeAddress',
+      arMsg: '⚠️ نسيت إدخال عنوان المكتب! تم توجيهك إلى الحقل.',
+      enMsg: '⚠️ Office address is missing! Focused the field.'
+    },
+    {
+      id: 'inRenterName',
+      arMsg: '⚠️ نسيت إدخال اسم المستأجر الثلاثي! تم توجيهك إلى الحقل.',
+      enMsg: '⚠️ Renter full name is missing! Focused the field.'
+    },
+    {
+      id: 'inRenterNationalId',
+      arMsg: '⚠️ نسيت إدخال الرقم الوطني للمستأجر! تم توجيهك إلى الحقل.',
+      enMsg: '⚠️ Renter National ID is missing! Focused the field.'
+    },
+    {
+      id: 'inRenterPhone',
+      arMsg: '⚠️ نسيت إدخال رقم هاتف المستأجر! تم توجيهك إلى الحقل.',
+      enMsg: '⚠️ Renter phone number is missing! Focused the field.'
+    },
+    {
+      id: 'inCarModel',
+      arMsg: '⚠️ نسيت إدخال موديل المركبة وسنة التصنيع! تم توجيهك إلى الحقل.',
+      enMsg: '⚠️ Vehicle model & year is missing! Focused the field.'
+    },
+    {
+      id: 'inCarPlate',
+      arMsg: '⚠️ نسيت إدخال رقم لوحة المركبة! تم توجيهك إلى الحقل.',
+      enMsg: '⚠️ License plate number is missing! Focused the field.'
+    },
+    {
+      id: 'inDays',
+      arMsg: '⚠️ نسيت إدخال مدة الاستئجار (أيام)! تم توجيهك إلى الحقل.',
+      enMsg: '⚠️ Rental duration (days) is missing! Focused the field.'
+    },
+    {
+      id: 'inDailyRent',
+      arMsg: '⚠️ نسيت إدخال الأجرة اليومية! تم توجيهك إلى الحقل.',
+      enMsg: '⚠️ Daily rental rate is missing! Focused the field.'
+    },
+    {
+      id: 'inDeposit',
+      arMsg: '⚠️ نسيت إدخال قيمة الوديعة (الضمان)! تم توجيهك إلى الحقل.',
+      enMsg: '⚠️ Security deposit is missing! Focused the field.'
+    },
+    {
+      id: 'inWitness1Name',
+      arMsg: '⚠️ نسيت إدخال الاسم الثلاثي للشاهد الأول! تم توجيهك إلى الحقل.',
+      enMsg: '⚠️ First witness name is missing! Focused the field.'
+    },
+    {
+      id: 'inWitness1Id',
+      arMsg: '⚠️ نسيت إدخال الرقم الوطني للشاهد الأول! تم توجيهك إلى الحقل.',
+      enMsg: '⚠️ First witness National ID is missing! Focused the field.'
+    },
+    {
+      id: 'inWitness2Name',
+      arMsg: '⚠️ نسيت إدخال الاسم الثلاثي للشاهد الثاني! تم توجيهك إلى الحقل.',
+      enMsg: '⚠️ Second witness name is missing! Focused the field.'
+    },
+    {
+      id: 'inWitness2Id',
+      arMsg: '⚠️ نسيت إدخال الرقم الوطني للشاهد الثاني! تم توجيهك إلى الحقل.',
+      enMsg: '⚠️ Second witness National ID is missing! Focused the field.'
+    }
+  ];
 
-  const nationalIdVal = nationalIdEl?.value.trim() || '';
-  if (!nationalIdVal) {
-    focusMissingField(
-      nationalIdEl,
-      isAr ? '⚠️ نسيت إدخال الرقم الوطني للمستأجر! تم توجيهك إلى الحقل.' : '⚠️ Renter National ID is missing! Focused the field.',
-      1
-    );
-    return false;
+  for (const item of requiredTextFields) {
+    const el = document.getElementById(item.id);
+    if (el && el.value.trim() === '') {
+      focusMissingField(el, isAr ? item.arMsg : item.enMsg, 1);
+      return false;
+    }
   }
 
+  const licenseInputEl = document.getElementById('newOrderLicenseInput');
+  const licenseLabelEl = licenseInputEl?.closest('label') || licenseInputEl;
   if (!draftNewOrderLicense) {
     focusMissingField(
       licenseLabelEl,
